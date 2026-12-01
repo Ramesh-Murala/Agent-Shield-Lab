@@ -4,7 +4,7 @@ import argparse
 import json
 import sys
 
-from .scanner import scan_text
+from .scanner import LIMIT, scan_text
 
 
 def main() -> None:
@@ -17,7 +17,9 @@ def main() -> None:
     serve.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
     if args.command == "scan":
-        text = args.text if args.text is not None else sys.stdin.read()
+        # One extra character lets the scanner report truncation without
+        # buffering an arbitrarily large piped document.
+        text = args.text if args.text is not None else sys.stdin.read(LIMIT + 1)
         print(json.dumps(scan_text(text), indent=2, ensure_ascii=False))
     else:
         import uvicorn
