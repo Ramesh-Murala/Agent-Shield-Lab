@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from html import escape
 from pathlib import Path
+import re
 from urllib.parse import parse_qs
 
 from fastapi import FastAPI, HTTPException, Request
@@ -82,10 +83,9 @@ def render(text: str, *, example: str | None = None, static: bool = False) -> st
         "{{POLICY}}": policy,
         "{{DECISION}}": "quarantine" if report["truncated"] else "review" if score >= 20 else "pass",
     }
-    page = TEMPLATE
-    for marker, value in parts.items():
-        page = page.replace(marker, value)
-    return page
+    # Substitute only template markers, never marker-like user content that
+    # has already been inserted into the page.
+    return re.sub(r"\{\{[A-Z_]+\}\}", lambda match: parts.get(match[0], match[0]), TEMPLATE)
 
 
 class ScanRequest(BaseModel):

@@ -57,3 +57,11 @@ def test_malformed_utf8_form_data_returns_client_error():
                                headers={"content-type": "application/x-www-form-urlencoded"})
         assert response.status_code == 400
         assert "valid UTF-8" in response.text
+
+
+def test_user_template_markers_remain_literal():
+    from agentshield.web import render
+
+    text = "Literal {{SCORE}} and {{VERDICT}} and {{EVIDENCE}}"
+    page = render(text)
+    assert page.count(text) == 2  # textarea and escaped evidence
